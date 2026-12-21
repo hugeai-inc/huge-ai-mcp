@@ -1,0 +1,37 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "co.hugeai/huge-ai",
+  "title": "Huge AI",
+  "description": "Keyless Huge AI MCP: public offers, vertical fit, and Roadmap booking links.",
+  "version": "1.1.0",
+  "websiteUrl": "https://hugeai.co/developers",
+  "repository": {
+    "url": "https://github.com/hugeai-inc/huge-ai-mcp",
+    "source": "github"
+  },
+  "icons": [
+    {
+      "src": "https://hugeai.co/icon-512.png",
+      "mimeType": "image/png",
+      "sizes": [
+        "512x512"
+      ]
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://hugeai.co/mcp"
+    }
+  ],
+  "_meta": {
+    "io.modelcontextprotocol.registry/publisher-provided": {
+      "docs": "https://hugeai.co/developers",
+      "llms_txt": "https://hugeai.co/llms.txt",
+      "auth": {
+        "type": "none",
+        "summary": "Keyless public tier at /mcp. Customer tools stay on /api/mcp with an API key."
+      }
+    }
+  }
+}

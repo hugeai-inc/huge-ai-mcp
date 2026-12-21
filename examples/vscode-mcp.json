@@ -1,0 +1,8 @@
+{
+  "servers": {
+    "huge-ai": {
+      "type": "http",
+      "url": "https://hugeai.co/mcp"
+    }
+  }
+}
