@@ -106,6 +106,20 @@ All three tools are read-only (`readOnlyHint: true`, `destructiveHint: false`). 
 | `assess_vertical_fit` | `business` (string, required): the industry or business to assess | Whether always-on AI lead response and AI phone answering fit that industry or business: where the ROI is, what would make it fail, and a verdict. |
 | `roadmap_booking_link` | none | The two public doors to a free AI Growth Roadmap: the 45-minute call and the self-serve AI Growth Auditor. |
 
+## Code examples
+
+Two small clients call all three tools with no key and no packages to install:
+
+- Python 3.9+, standard library only: [`examples/call_tools.py`](examples/call_tools.py)
+- Node.js 18+, built-in `fetch`: [`examples/call-tools.mjs`](examples/call-tools.mjs)
+
+```bash
+python3 examples/call_tools.py
+node examples/call-tools.mjs "a plumbing company that misses calls after hours"
+```
+
+Pass a business description as the first argument to change what `assess_vertical_fit` assesses. Each script makes four requests (`tools/list` and three `tools/call`), so running both in a row can reach the rate limit (see Troubleshooting).
+
 ## Example prompts
 
 More in [`examples/prompts.md`](examples/prompts.md).
@@ -134,6 +148,51 @@ Hugh, Huge AI's AI co-founder, is also reachable by other agents over the A2A pr
 ## Registry metadata
 
 [`server.json`](server.json) is the metadata for the official MCP Registry entry `co.hugeai/huge-ai`, with this repository added as `repository` and the 512 px icon. Publishing a new registry version from it is a separate step.
+
+## Troubleshooting
+
+| What you see | Likely cause | What to do |
+|---|---|---|
+| `406` with `Not Acceptable: Client must accept both application/json and text/event-stream` | The request has no `Accept` header, or only `Accept: application/json`. | Send `Accept: application/json, text/event-stream`. Most MCP clients do this themselves. |
+| The reply starts with `event: message` and `data: {...}` instead of plain JSON | Normal. The server answers with server-sent events (`Content-Type: text/event-stream`). | Read the JSON-RPC message from the `data:` line. The code examples do this. |
+| `401` with `{"error":"invalid_token","error_description":"No authorization provided"}` | The client is pointed at the customer tier, `https://hugeai.co/api/mcp`, which needs a Huge AI API key. | For the public tools use `https://hugeai.co/mcp`. For the customer tier, send your key as `Authorization: Bearer`. |
+| `429` with `Too many requests from this caller; try again in an hour.` | The public endpoint is rate limited per caller. | Wait, then retry. Avoid loops that call the tools repeatedly. |
+| `400` with `Parse error: Invalid JSON` | The request body is not valid JSON. | Check quoting, especially in shell commands. |
+| A tool result with `isError: true` and text starting `Input validation error` | `assess_vertical_fit` was called without `business`, or with fewer than 2 characters. | Pass `business` as a string of at least 2 characters, for example `"dental practice"`. |
+| `405` on a browser visit | `GET https://hugeai.co/mcp` is not supported; the endpoint accepts `POST`. | Use an MCP client, or `POST` as in the curl example above. |
+| `308` redirect | The URL has a trailing slash (`https://hugeai.co/mcp/`). | Use `https://hugeai.co/mcp` without the trailing slash. Some clients do not follow redirects on `POST`. |
+| The client asks you to sign in with OAuth | It is probably configured for the customer tier, or it only supports OAuth. | Use `https://hugeai.co/mcp`, which needs no sign-in. OAuth is not offered yet. |
+
+These responses were checked against the live endpoint on December 22, 2026. Start with [`scripts/check-connection.sh`](scripts/check-connection.sh) to see whether `initialize` and `tools/list` work from your network.
+
+## FAQ
+
+**Do I need an API key or an account?**
+No. The public tier at `https://hugeai.co/mcp` needs no key and no sign-in. The customer tier at `https://hugeai.co/api/mcp` needs a Huge AI API key, issued by Huge AI.
+
+**What is the difference between the public tier and the customer tier?**
+The public tier offers three read-only tools: `huge_ai_offers`, `assess_vertical_fit` and `roadmap_booking_link`. The customer tier adds more tools for Huge AI customers, for example post drafts. See [Customer tier](#customer-tier).
+
+**Can the tools change anything?**
+No. All three public tools are read-only (`readOnlyHint: true`, `destructiveHint: false`).
+
+**What data do I send, and is anything stored?**
+You send only what a tool needs: nothing for `huge_ai_offers` and `roadmap_booking_link`, and the business description for `assess_vertical_fit`. Do not put personal or confidential information in `business`. How Huge AI handles data is described in the [Privacy Policy](https://hugeai.co/privacy).
+
+**Does it return prices?**
+No. The public tools return no prices.
+
+**Are there rate limits?**
+Yes. The public endpoint is rate limited per caller. When the limit is reached it answers `429` with "Too many requests from this caller; try again in an hour."
+
+**Why do links in the answers end with `?ref=mcp`?**
+Every URL the tools return carries `ref=mcp`, which marks visits that came through MCP.
+
+**Is this repository open source?**
+No. It is public to read, and licensed All Rights Reserved; see [LICENSE](LICENSE). Use of the hosted service is governed by the [Terms of Service](https://hugeai.co/terms).
+
+**Where do I get help?**
+Email [hello@hugeai.co](mailto:hello@hugeai.co).
 
 ## License
 
