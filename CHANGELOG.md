@@ -10,6 +10,8 @@ All notable changes to this repository are recorded here. The format follows [Ke
 - Python and Node.js examples that call the three public tools: `examples/call_tools.py` and `examples/call-tools.mjs` (#2).
 - FAQ section in the README (#10).
 - This changelog (#12).
+- Sample responses from the three public tools in the README (#14).
+- Protocol versions row in the README (#15).
 
 ## [1.1.0] - 2026-12-20
 

@@ -16,6 +16,7 @@ The public MCP server from [Huge AI](https://hugeai.co). Any MCP client can conn
 |---|---|
 | **Endpoint** | `https://hugeai.co/mcp` |
 | **Transport** | Streamable HTTP |
+| **Protocol versions** | `initialize` accepts and echoes `2024-11-05`, `2025-03-26`, `2025-06-18` and `2025-11-25`. If a client asks for a version the server does not know, it answers with `2025-11-25`. On later requests, an `MCP-Protocol-Version` header naming `2025-03-26` or `2025-06-18` is accepted. (Checked against the live endpoint on December 23, 2026.) |
 | **Authentication** | None (keyless public tier) |
 | **Registry name** | `co.hugeai/huge-ai` ([official MCP Registry](https://registry.modelcontextprotocol.io/v0/servers?search=co.hugeai)) |
 | **Docs** | [hugeai.co/developers](https://hugeai.co/developers) · [llms.txt](https://hugeai.co/llms.txt) |
@@ -119,6 +120,47 @@ node examples/call-tools.mjs "a plumbing company that misses calls after hours"
 ```
 
 Pass a business description as the first argument to change what `assess_vertical_fit` assesses. Each script makes four requests (`tools/list` and three `tools/call`), so running both in a row can reach the rate limit (see Troubleshooting).
+
+## Sample responses
+
+What each tool answered on the live endpoint on December 23, 2026. Each tool returns one text item. Answers can change over time, and `assess_vertical_fit` writes a fresh assessment for each business, so its wording will differ from the sample below.
+
+### `huge_ai_offers`
+
+```text
+Huge AI public offers (no prices on this server):
+
+AI Growth Roadmap: the one deliverable, 3 to 7 prioritized fixes with the ROI of each in dollars and hours. Both doors below produce it.
+Free 45-minute call: we interview the owner, write the Roadmap the same day, then a 30-minute review call. https://hugeai.co/roadmap?ref=mcp
+AI Growth Auditor: self-serve; interviews the owner in the browser and writes the Roadmap on the spot. https://hugeai.co/growth-plan?ref=mcp
+AI Concierge: monthly done-with-you retainer. https://hugeai.co/concierge?ref=mcp
+AI Employees: done-for-you builds (the product, not Hugh). https://hugeai.co/employees?ref=mcp
+Hugh: Huge AI's AI co-founder, on homepage chat, the phone line, and sales calls. https://hugeai.co/hugh?ref=mcp
+```
+
+### `assess_vertical_fit` with `"business": "a dental practice"`
+
+```text
+Dental practices are a strong fit for AI lead response and phone answering.
+
+The ROI drivers are clear: dental offices lose revenue on every missed call and delayed callback—a patient who can't reach you books with a competitor instead. After-hours leads (evening/weekend inquiries) almost never convert if they wait until morning. New patient intake involves repetitive questions (insurance, availability, what to bring) that tie up staff. And many practices struggle with no-show rates; AI can confirm appointments 24 hours prior, which typically reduces no-shows by 10-20%.
+
+What would make it work: patients expect to reach a human eventually—AI handles triage, scheduling, and confirmation, then transfers complex cases to your staff. The practice needs basic CRM integration to check real-time chair availability and sync with your calendar.
+
+What could break it: if your practice uses a disconnected scheduling system that AI can't access, or if you rely on complex insurance pre-auth calls that require human judgment. Also, some patients distrust automated booking, so you'd need a simple "speak to our team" option.
+
+The strongest ROI is usually on after-hours lead capture and new patient intake. I'd want to know: how many calls come in after hours or on weekends, what's your average new patient value, and what percentage of leads currently go unanswered or convert slowly.
+
+Next step for a human: a free 45-minute AI Growth Roadmap call at https://hugeai.co/roadmap?ref=mcp, or the free self-serve AI Growth Auditor at https://hugeai.co/growth-plan?ref=mcp.
+```
+
+### `roadmap_booking_link`
+
+```text
+Free AI Growth Roadmap doors:
+Free 45-minute call: https://hugeai.co/roadmap?ref=mcp
+AI Growth Auditor (self-serve): https://hugeai.co/growth-plan?ref=mcp
+```
 
 ## Example prompts
 
